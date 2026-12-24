@@ -311,7 +311,20 @@ $("sPass").onclick = async () => {
     alert("اتغيرت كلمة السر");
   } catch (e) { fail(e); }
 };
+
 $("sOut").onclick = () => auth.signOut().then(() => location.reload());
+// زر الرجوع في التلفون
+const App = window.Capacitor?.Plugins?.App;
+if (App) App.addListener("backButton", () => {
+  if (!$("settings").classList.contains("hidden")) {
+    $("settings").classList.add("hidden");
+  } else if (other) {
+    backHome();
+  } else {
+    App.exitApp();
+  }
+});
 </script>
+
 </body>
 </html>
