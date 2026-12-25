@@ -14,9 +14,9 @@ input,button{font:inherit;border:0;outline:0;min-width:0;border-radius:26px}
 input{background:var(--card);color:var(--text);padding:13px 18px;border:2px solid #8884}
 input:focus{border-color:var(--accent)}
 input.ok{border-color:#2eaf6f}
-button{background:var(--main);color:#fff;padding:12px 18px;font-weight:700}
+button{background:var(--main);color:#fff;padding:12px 18px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6}
-button:active{transform:scale(.96)}
+button:active{transform:scale(.97)}
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--main);color:#fff;border-radius:0 0 26px 26px}
 header span{color:var(--accent)}
 main{flex:1;min-height:0;overflow-y:auto}
@@ -24,8 +24,8 @@ main{flex:1;min-height:0;overflow-y:auto}
 .box{background:var(--card);padding:16px;border-radius:22px}
 .box input{width:100%;margin:10px 0;background:var(--bg)}
 .box button{width:100%;background:var(--accent);color:#1d2b28}
-.chat-item{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px;margin-top:10px;border-radius:18px}
-.avatar{width:48px;height:48px;border-radius:50%;background:#fdebcb;display:grid;place-items:center}
+.chat-item{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px;margin:10px 14px 0;border-radius:18px;cursor:pointer}
+.avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:#fdebcb;display:grid;place-items:center}
 .info{display:flex;flex-direction:column;min-width:0}
 .info small{opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chatScreen{display:flex;flex-direction:column}
@@ -38,17 +38,14 @@ body.big .message{font-size:20px}
 .received{align-self:flex-end;background:var(--card)}
 .message-input{display:flex;gap:8px;padding:10px}
 .message-input input{flex:1}
-footer{display:flex;justify-content:space-around;padding:6px;background:var(--card)}
-footer button{background:none;color:var(--text)}
+footer{display:flex;justify-content:space-around;padding:8px;background:var(--card)}
+footer button{background:none;color:var(--text);padding:10px 6px;font-size:13px}
 #settings{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
 #login{position:fixed;inset:0;z-index:99;overflow-y:auto;background:linear-gradient(160deg,var(--main) 45%,var(--bg) 45%);display:flex;padding:24px}
-#card{width:100%;margin:auto;background:var(--card);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 12px 30px #0003;animation:up .6s}
-#hi{font-size:44px;animation:float 2s ease-in-out infinite}
+#card{width:100%;margin:auto;background:var(--card);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 12px 30px #0003}
+#hi{font-size:44px}
 #eye{background:none;color:var(--text);padding:2px}
 #hint{font-size:14px;opacity:.7}
-@keyframes up{from{opacity:0;transform:translateY(40px)}}
-@keyframes float{50%{transform:translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){#card,#hi{animation:none}}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid #22c55e;vertical-align:-1px}
 .ring{border:3px solid #22c55e}
 .fabs{position:fixed;left:18px;bottom:80px;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -59,23 +56,18 @@ footer button{background:none;color:var(--text)}
 #viewer img{max-width:100%;max-height:45%;min-height:0}
 #viewer p{font-size:22px;overflow-wrap:anywhere}
 #viewers{max-height:25%;overflow-y:auto;flex-shrink:0}
+#loading{position:fixed;inset:0;z-index:120;background:#0e4f47;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#loading button{background:#f2a93b;color:#1d2b28}
+.note{padding:12px;color:var(--text);opacity:.75;font-size:13px}
 </style>
 </head>
 <body>
 
-<div id="loading" style="position:fixed;inset:0;z-index:120;background:#0e4f47;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center">
+<div id="loading">
   <h1>وَنَسَة ♥</h1>
-  <p id="loadText">جاري التحميل...</p>
-  <button id="retry" class="hidden" style="background:#f2a93b;color:#1d2b28">حاول تاني</button>
+  <p id="loadText">جاري الاتصال...</p>
+  <button id="retry" class="hidden">حاول تاني</button>
 </div>
-<script>
-document.getElementById("retry").onclick = () => location.reload();
-setTimeout(() => {
-  if (document.getElementById("loading").classList.contains("hidden")) return;
-  document.getElementById("loadText").textContent = "الاتصال بطيء أو مقطوع، اتأكد من النت";
-  document.getElementById("retry").classList.remove("hidden");
-}, 15000);
-</script>
 
 <div id="login" class="hidden">
   <div id="card">
@@ -83,7 +75,7 @@ setTimeout(() => {
     <h1>وَنَسَة</h1>
     <input id="phone" type="tel" placeholder="رقم الهاتف">
     <input id="pass" type="password" placeholder="كلمة السر">
-    <button id="eye">👁️ إظهار كلمة السر</button>
+    <button id="eye" type="button">👁️ إظهار كلمة السر</button>
     <div id="hint"></div>
     <button id="go" disabled>جاري...</button>
   </div>
@@ -94,27 +86,24 @@ setTimeout(() => {
 </header>
 
 <main id="homeScreen">
-  <section><h2>أهلاً بيك 👋</h2><p>خليك قريب من الناس البتحبهم.</p></section>
-  <section class="box">
+  <section style="margin:14px"><h2>أهلاً بيك 👋</h2><p>خليك قريب من الناس البتحبهم.</p></section>
+  <section class="box" style="margin:14px">
     <h3>ابدأ محادثة جديدة</h3>
     <input id="phoneInput" type="tel" placeholder="رقم صاحبك">
     <button id="search">بحث</button>
-    <p id="phoneMessage"></p>
+    <p id="phoneMessage" class="note"></p>
   </section>
-  <section class="box">
+  <section class="box" style="margin:14px">
     <button id="contactsBtn">📇 جهات الاتصال</button>
-    <p id="contactsMessage"></p>
+    <p id="contactsMessage" class="note">البحث من دفتر الهاتف يحتاج نسخة تطبيق بصلاحية جهات الاتصال.</p>
     <div id="contactsList"></div>
   </section>
-  <section><h3>المحادثات</h3><div id="chatList"></div></section>
+  <section><h3 style="margin:14px">المحادثات</h3><div id="chatList"></div></section>
 </main>
 
 <main id="statusScreen" class="hidden">
   <section style="margin:14px"><h3>الحالات (آخر 24 ساعة)</h3><div id="statusList"></div></section>
-  <div class="fabs">
-    <button id="pen" aria-label="حالة نصية">✏️</button>
-    <button id="cam" aria-label="حالة بصورة">📷</button>
-  </div>
+  <div class="fabs"><button id="pen" aria-label="حالة نصية">✏️</button><button id="cam" aria-label="حالة بصورة">📷</button></div>
   <input id="statusPhoto" type="file" accept="image/*" hidden>
 </main>
 
@@ -157,225 +146,193 @@ setTimeout(() => {
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script>
-firebase.initializeApp({
-  apiKey: "AIzaSyCattAx8FlrtN1PlhCgI2_T-IY1gjQNLk0",
-  authDomain: "wanasa-dbde4.firebaseapp.com",
-  databaseURL: "https://wanasa-dbde4-default-rtdb.firebaseio.com",
-  projectId: "wanasa-dbde4",
-  appId: "1:168603421190:web:b5de953a404410529a5187"
-});
-const db = firebase.database();
-const auth = firebase.auth();
+(() => {
+"use strict";
 const $ = id => document.getElementById(id);
-const chatId = (a, b) => [a, b].sort().join("_");
-const fail = e => alert("حصل خطأ: " + (e.code || e.message));
-const clock = t => new Date(t).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
-let tab = "homeScreen";
-let me = null, myPhone = "", other = null, currentRef = null;
+let app, db, auth;
+let me = null, myPhone = "", other = null, currentRef = null, tab = "homeScreen";
+let loadTimer;
+
+function showLoadError(message) {
+  $("loadText").textContent = message;
+  $("retry").classList.remove("hidden");
+}
+$("retry").onclick = () => location.reload();
+loadTimer = setTimeout(() => {
+  if (!$("loading").classList.contains("hidden")) {
+    showLoadError("الاتصال بطيء أو لم يتم تحميل خدمات Firebase. افحص الإنترنت وحاول مرة أخرى.");
+  }
+}, 15000);
 
 function phoneNum(v) {
-  let p = v.replace(/[\s-]/g, "").replace(/^(\+|00)/, "");
+  let p = String(v || "").replace(/[\s()-]/g, "").replace(/^(\+|00)/, "");
   if (/^0\d{9}$/.test(p)) p = "249" + p.slice(1);
   return /^\d{8,15}$/.test(p) ? p : null;
 }
+const chatId = (a,b) => [a,b].sort().join("_");
+const fail = e => {
+  console.error(e);
+  alert("حصل خطأ: " + (e.code || e.message || "خطأ غير معروف"));
+};
+const clock = t => new Date(t || Date.now()).toLocaleTimeString("ar", {hour:"2-digit",minute:"2-digit"});
 
-async function nameOf(uid, fallback) {
-  try {
-    return (await db.ref("profiles/" + uid).get()).val() || fallback;
-  } catch (e) { return fallback; }
-}
-
-/* ===== الدخول ===== */
-const go = $("go");
-const ready = () => { go.disabled = false; go.textContent = "متابعة"; };
-
+function ready() { $("go").disabled = false; $("go").textContent = "متابعة"; }
 function check() {
-  const p = !!phoneNum($("phone").value);
-  const s = $("pass").value.length >= 6;
-  $("phone").classList.toggle("ok", p);
-  $("pass").classList.toggle("ok", s);
-  $("hint").textContent = !p ? "اكتب رقم تلفونك 📱" :
-    !s ? "كلمة السر 6 أحرف أو أكثر 🔒" : "تمام، اضغط متابعة ✅";
-  $("hi").textContent = p && s ? "🎉" : "💬";
+  const validPhone = !!phoneNum($("phone").value);
+  const validPass = $("pass").value.length >= 6;
+  $("phone").classList.toggle("ok", validPhone);
+  $("pass").classList.toggle("ok", validPass);
+  $("hint").textContent = !validPhone ? "اكتب رقم تلفون صحيح 📱" :
+    !validPass ? "كلمة السر 6 أحرف أو أكثر 🔒" : "تمام، اضغط متابعة ✅";
+  $("hi").textContent = validPhone && validPass ? "🎉" : "💬";
 }
 $("phone").value = localStorage.getItem("wPhone") || "";
 $("phone").oninput = $("pass").oninput = check;
-check();
-
 $("eye").onclick = () => {
   const show = $("pass").type === "password";
   $("pass").type = show ? "text" : "password";
   $("eye").textContent = show ? "🙈 إخفاء كلمة السر" : "👁️ إظهار كلمة السر";
 };
+check();
 
-go.onclick = async () => {
-  const p = phoneNum($("phone").value), pw = $("pass").value;
-  if (!p || pw.length < 6) return check();
-  localStorage.setItem("wPhone", $("phone").value);
-  go.disabled = true;
-  go.textContent = "جاري...";
-  const email = p + "@wanasa.app";
-  try {
-    await auth.signInWithEmailAndPassword(email, pw);
-  } catch (e) {
-    if (e.code === "auth/network-request-failed") {
-      alert("م في اتصال بالنت");
-    } else if (confirm("م قدرنا ندخلك. لو الرقم " + p + " جديد، ننشئ حساب؟")) {
-      try { await auth.createUserWithEmailAndPassword(email, pw); }
-      catch (x) {
-        alert(x.code === "auth/email-already-in-use" ? "كلمة السر غلط" : x.code);
-      }
-    }
-    ready();
-  }
-};
-$("pass").onkeydown = e => { if (e.key === "Enter") go.click(); };
+function nameOf(uid, fallback) {
+  return db.ref("profiles/" + uid + "/name").get()
+    .then(s => s.val() || fallback).catch(() => fallback);
+}
+function saveProfileName(name) {
+  return db.ref("profiles/" + me).update({name});
+}
 
-auth.onAuthStateChanged(async user => {
-  if (!user) { $("loading").classList.add("hidden"); $("login").classList.remove("hidden"); return ready(); }
-  if (!user.email.endsWith("@wanasa.app")) return auth.signOut();
-  me = user.uid;
-  myPhone = user.email.split("@")[0];
-  try {
-    if (!(await db.ref("users/" + me).get()).exists()) {
-      await db.ref().update({
-        ["usernames/" + myPhone]: me,
-        ["users/" + me]: { username: myPhone }
-      });
-    }
-  } catch (e) {
-    $("loadText").textContent = "م قدرنا نتصل، اتأكد من النت";
-    $("retry").classList.remove("hidden");
-    $("loading").classList.remove("hidden");
-    return;
-  }
-  $("loading").classList.add("hidden");
-  $("login").classList.add("hidden");
-  listenChats();
-});
-
-/* ===== المحادثات ===== */
 function listenChats() {
   db.ref("userChats/" + me).on("value", async snap => {
-    const rows = Object.entries(snap.val() || {}).sort((a, b) => b[1].time - a[1].time);
-    const names = await Promise.all(rows.map(([uid, c]) => nameOf(uid, c.name)));
+    const rows = Object.entries(snap.val() || {}).sort((a,b) => (b[1].time||0)-(a[1].time||0));
+    const names = await Promise.all(rows.map(([uid,c]) => nameOf(uid, c.name || "مستخدم")));
     $("chatList").innerHTML = "";
-    rows.forEach(([uid, c], i) => {
+    rows.forEach(([uid,c],i) => {
       const item = document.createElement("div");
       item.className = "chat-item";
-      item.innerHTML = '<div class="avatar">👤</div><div class="info"><strong></strong><small></small></div>';
-      item.querySelector("strong").textContent = names[i];
-      item.querySelector("small").textContent = c.last;
-      item.onclick = () => openChat(uid, c.name);
+      const avatar = document.createElement("div"); avatar.className = "avatar"; avatar.textContent = "👤";
+      const info = document.createElement("div"); info.className = "info";
+      const strong = document.createElement("strong"); strong.textContent = names[i];
+      const small = document.createElement("small"); small.textContent = c.last || "ابدأ المحادثة";
+      info.append(strong,small); item.append(avatar,info);
+      item.onclick = () => openChat(uid, c.name || uid);
       $("chatList").appendChild(item);
     });
   }, fail);
 }
 
-$("search").onclick = async () => {
-  const phone = phoneNum($("phoneInput").value);
-  const msg = $("phoneMessage");
-  if (!phone || phone === myPhone) {
-    msg.textContent = "اكتب رقم صحيح (غير رقمك).";
+async function onUser(user) {
+  if (!user) {
+    me = null; myPhone = "";
+    $("loading").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    ready();
     return;
   }
+  if (!user.email || !user.email.endsWith("@wanasa.app")) {
+    await auth.signOut();
+    return;
+  }
+  me = user.uid;
+  myPhone = user.email.split("@")[0];
   try {
-    const uid = (await db.ref("usernames/" + phone).get()).val();
-    msg.textContent = uid ? "" : "الرقم ده م مسجّل في ونسه.";
-    if (uid) openChat(uid, phone);
-  } catch (e) { fail(e); }
-};
+    const userSnap = await db.ref("users/" + me).get();
+    if (!userSnap.exists()) {
+      const updates = {};
+      updates["usernames/" + myPhone] = me;
+      updates["users/" + me] = {username:myPhone, createdAt:firebase.database.ServerValue.TIMESTAMP};
+      await db.ref().update(updates);
+    }
+    $("myPhone").textContent = "رقمك: " + myPhone;
+    $("loading").classList.add("hidden");
+    $("login").classList.add("hidden");
+    $("settings").classList.add("hidden");
+    listenChats();
+  } catch(e) {
+    showLoadError("تعذر الوصول إلى قاعدة البيانات. راجع اتصال الإنترنت وقواعد Firebase.");
+    console.error(e);
+  }
+}
 
-/* ===== جهات الاتصال ===== */
-$("contactsBtn").onclick = async () => {
-  const Contacts = window.Capacitor?.Plugins?.Contacts;
-  const msg = $("contactsMessage"), list = $("contactsList"), btn = $("contactsBtn");
-  if (!Contacts) { msg.textContent = "الميزة دي بتشتغل في التطبيق بس."; return; }
-  btn.disabled = true;
-  list.innerHTML = "";
-  msg.textContent = "جاري البحث...";
+$("go").onclick = async () => {
+  const p = phoneNum($("phone").value), pw = $("pass").value;
+  if (!p || pw.length < 6) return check();
+  localStorage.setItem("wPhone", $("phone").value);
+  $("go").disabled = true; $("go").textContent = "جاري...";
+  const email = p + "@wanasa.app";
   try {
-    const perm = await Contacts.requestPermissions();
-    if (perm.contacts !== "granted") {
-      msg.textContent = "اسمح لونسه بالوصول لجهات الاتصال من إعدادات التلفون.";
-      return;
-    }
-    const { contacts } = await Contacts.getContacts({ projection: { name: true, phones: true } });
-    const numbers = new Map();
-    contacts.forEach(c => (c.phones || []).forEach(x => {
-      const p = phoneNum((x.number || "").replace(/[^\d+]/g, ""));
-      if (p && p !== myPhone) numbers.set(p, c.name?.display || p);
-    }));
-    const all = [...numbers], found = [];
-    for (let i = 0; i < all.length; i += 20) {
-      await Promise.all(all.slice(i, i + 20).map(async ([phone, name]) => {
-        const uid = (await db.ref("usernames/" + phone).get()).val();
-        if (uid) found.push({ uid, phone, name });
-      }));
-    }
-    msg.textContent = found.length ? "" : "ما لقينا زول من جهاتك في ونسه.";
-    found.sort((a, b) => a.name.localeCompare(b.name, "ar")).forEach(f => {
-      const item = document.createElement("div");
-      item.className = "chat-item";
-      item.innerHTML = '<div class="avatar">👤</div><div class="info"><strong></strong><small></small></div>';
-      item.querySelector("strong").textContent = f.name;
-      item.querySelector("small").textContent = f.phone;
-      item.onclick = () => openChat(f.uid, f.phone);
-      list.appendChild(item);
-    });
-  } catch (e) {
-    msg.textContent = "";
-    fail(e);
-  } finally {
-    btn.disabled = false;
+    await auth.signInWithEmailAndPassword(email,pw);
+  } catch(e) {
+    if (e.code === "auth/network-request-failed") {
+      alert("فشل الاتصال بخدمة تسجيل الدخول. افحص الإنترنت أو جرّب شبكة أخرى.");
+    } else if (e.code === "auth/user-not-found" || e.code === "auth/invalid-credential" || e.code === "auth/invalid-login-credentials") {
+      if (confirm("تعذر تسجيل الدخول. هل تريد إنشاء حساب جديد بهذا الرقم؟")) {
+        try { await auth.createUserWithEmailAndPassword(email,pw); }
+        catch(x) { fail(x); }
+      }
+    } else { fail(e); }
+    ready();
   }
 };
+$("pass").onkeydown = e => { if(e.key === "Enter") $("go").click(); };
+
+async function searchUser() {
+  const phone = phoneNum($("phoneInput").value), msg = $("phoneMessage");
+  if (!phone || phone === myPhone) { msg.textContent = "اكتب رقم صحيح غير رقمك."; return; }
+  msg.textContent = "جاري البحث...";
+  try {
+    const uid = (await db.ref("usernames/" + phone).get()).val();
+    if (!uid) { msg.textContent = "الرقم ده ما مسجل في وَنَسَة."; return; }
+    msg.textContent = "";
+    openChat(uid,phone);
+  } catch(e) { fail(e); }
+}
+$("search").onclick = searchUser;
 
 function backHome() {
   if (currentRef) currentRef.off();
-  currentRef = null;
-  other = null;
+  currentRef = null; other = null;
   $("chatScreen").classList.add("hidden");
   $(tab).classList.remove("hidden");
 }
-
 async function openChat(uid, phone) {
   backHome();
-  other = { uid, phone };
+  other = {uid,phone};
   $(tab).classList.add("hidden");
   $("chatScreen").classList.remove("hidden");
   $("chatName").textContent = phone;
   $("chatPhone").textContent = phone;
-  const box = $("messages");
-  box.innerHTML = "";
-  currentRef = db.ref("messages/" + chatId(me, uid));
-  currentRef.on("child_added", snap => {
-    const m = snap.val();
-    const b = document.createElement("div");
-    b.className = "message " + (m.from === me ? "sent" : "received");
-    b.textContent = m.text;
-    box.appendChild(b);
-    box.scrollTop = box.scrollHeight;
+  $("messages").innerHTML = "";
+  currentRef = db.ref("messages/" + chatId(me,uid));
+  currentRef.limitToLast(200).on("child_added", snap => {
+    const m = snap.val() || {};
+    const bubble = document.createElement("div");
+    bubble.className = "message " + (m.from === me ? "sent" : "received");
+    bubble.textContent = m.text || "";
+    $("messages").appendChild(bubble);
+    $("messages").scrollTop = $("messages").scrollHeight;
   }, fail);
-  const name = await nameOf(uid, phone);
+  const name = await nameOf(uid,phone);
   if (other && other.uid === uid) $("chatName").textContent = name;
 }
-
-function sendMessage() {
+async function sendMessage() {
   const text = $("messageInput").value.trim();
   if (!text || !other) return;
+  const target = other;
   $("messageInput").value = "";
-  const time = firebase.database.ServerValue.TIMESTAMP;
-  const id = chatId(me, other.uid);
+  const id = chatId(me,target.uid);
   const key = db.ref("messages/" + id).push().key;
-  db.ref().update({
-    ["messages/" + id + "/" + key]: { from: me, text, time },
-    ["userChats/" + me + "/" + other.uid]: { name: other.phone, last: text, time },
-    ["userChats/" + other.uid + "/" + me]: { name: myPhone, last: text, time }
-  }).catch(fail);
+  const time = firebase.database.ServerValue.TIMESTAMP;
+  const updates = {};
+  updates["messages/" + id + "/" + key] = {from:me,text,time};
+  updates["userChats/" + me + "/" + target.uid] = {name:target.phone,last:text,time};
+  updates["userChats/" + target.uid + "/" + me] = {name:myPhone,last:text,time};
+  try { await db.ref().update(updates); }
+  catch(e) { $("messageInput").value = text; fail(e); }
 }
 $("send").onclick = sendMessage;
-$("messageInput").onkeydown = e => { if (e.key === "Enter") sendMessage(); };
+$("messageInput").onkeydown = e => { if(e.key === "Enter") sendMessage(); };
 $("back").onclick = backHome;
 
 function showTab(name) {
@@ -387,112 +344,114 @@ function showTab(name) {
 $("home").onclick = () => showTab("homeScreen");
 $("statusTab").onclick = () => { showTab("statusScreen"); loadStatus(); };
 
-/* ===== الحالة ===== */
 async function loadStatus() {
   try {
-    const chats = (await db.ref("userChats/" + me).get()).val() || {};
-    const people = [[me, myPhone], ...Object.entries(chats).map(([uid, c]) => [uid, c.name])];
-    const rows = await Promise.all(people.map(async ([uid, phone]) => {
-      try {
-        const st = (await db.ref("statuses/" + uid).get()).val();
-        if (!st || !st.time || Date.now() - st.time > 86400000) return null;
-        return { uid, phone, ...st, name: uid === me ? "حالتي" : await nameOf(uid, phone) };
-      } catch (e) { return null; }
+    const contacts = (await db.ref("userChats/" + me).get()).val() || {};
+    const people = [[me,myPhone], ...Object.entries(contacts).map(([uid,c]) => [uid,c.name || uid])];
+    const results = await Promise.all(people.map(async ([uid,phone]) => {
+      const snap = await db.ref("statuses/" + uid).get();
+      const st = snap.val();
+      if (!st || !st.time || Date.now()-st.time > 86400000) return null;
+      return {uid,phone,...st,name:uid===me ? "حالتي" : await nameOf(uid,phone)};
     }));
+    const list = results.filter(Boolean);
+    if (!list.some(x => x.uid === me)) list.unshift({uid:me,name:"حالتي",empty:true});
+    list.sort((a,b) => (a.uid===me ? -1 : b.uid===me ? 1 : b.time-a.time));
     $("statusList").innerHTML = "";
-    const list = rows.filter(Boolean).sort((a, b) => (b.uid === me) - (a.uid === me) || b.time - a.time);
-    if (!list.some(r => r.uid === me)) list.unshift({ uid: me, name: "حالتي", empty: true });
     list.forEach(r => {
-      const item = document.createElement("div");
-      item.className = "chat-item";
-      item.innerHTML = '<div class="avatar"></div><div class="info"><strong></strong><small></small></div>';
-      const av = item.querySelector(".avatar");
-      av.textContent = r.empty ? "➕" : r.image ? "🖼️" : "✏️";
-      if (!r.empty) av.classList.add("ring");
-      item.querySelector("strong").textContent = r.name;
-      item.querySelector("small").textContent = r.empty ? "اضغط للإضافة" : clock(r.time);
+      const item = document.createElement("div"); item.className = "chat-item";
+      const av = document.createElement("div"); av.className = "avatar"; av.textContent = r.empty ? "➕" : r.image ? "🖼️" : "✏️";
+      if(!r.empty) av.classList.add("ring");
+      const info = document.createElement("div"); info.className = "info";
+      const strong = document.createElement("strong"); strong.textContent = r.name;
+      const small = document.createElement("small"); small.textContent = r.empty ? "اضغط للإضافة" : clock(r.time);
+      info.append(strong,small); item.append(av,info);
       item.onclick = () => r.empty ? $("statusPhoto").click() : showStatus(r);
       $("statusList").appendChild(item);
     });
-  } catch (e) { fail(e); }
+  } catch(e) { fail(e); }
 }
-
 function showStatus(r) {
-  const v = $("viewer");
-  v.innerHTML = "";
-  const add = (tag, text, parent = v) => {
-    const el = document.createElement(tag);
-    el.textContent = text || "";
-    parent.appendChild(el);
-    return el;
-  };
-  add("strong", r.name);
-  if (r.image && r.image.startsWith("data:image/jpeg;base64,")) add("img").src = r.image;
-  if (r.text) add("p", r.text);
-  if (r.uid === me) ownerButtons(v, add);
+  const v = $("viewer"); v.innerHTML = "";
+  const add = (tag,text,parent=v) => { const el=document.createElement(tag); el.textContent=text||""; parent.appendChild(el); return el; };
+  add("strong",r.name);
+  if(r.image && r.image.startsWith("data:image/")) { const im=add("img"); im.src=r.image; }
+  if(r.text) add("p",r.text);
+  if(r.uid===me) ownerButtons(v,add);
   else {
     markViewed(r);
-    add("button", "💬 رد").onclick = () => {
-      v.classList.add("hidden");
-      openChat(r.uid, r.phone);
-    };
+    add("button","💬 رد").onclick=()=>{v.classList.add("hidden");openChat(r.uid,r.phone);};
   }
-  add("button", "❮ رجوع").onclick = () => v.classList.add("hidden");
+  add("button","❮ رجوع").onclick=()=>v.classList.add("hidden");
   v.classList.remove("hidden");
 }
-
-/* زر المشاهدين وزر الحذف (لصاحب الحالة بس) */
-function ownerButtons(v, add) {
-  const viewsBtn = add("button", "👁️ المشاهدين");
-  const list = add("div");
-  list.id = "viewers";
-  viewsBtn.onclick = async () => {
+function ownerButtons(v,add) {
+  const btn=add("button","👁️ المشاهدين"), list=add("div"); list.id="viewers";
+  btn.onclick=async()=>{
     try {
-      const data = (await db.ref("statuses/" + me + "/views").get()).val() || {};
-      const rows = await Promise.all(Object.entries(data).map(async ([uid, x]) =>
-        ({ name: await nameOf(uid, x.phone), time: x.time })));
-      list.innerHTML = "";
-      viewsBtn.textContent = "👁️ المشاهدين (" + rows.length + ")";
-      if (!rows.length) add("div", "لسه م في زول شافها", list);
-      rows.sort((a, b) => b.time - a.time)
-        .forEach(x => add("div", x.name + " - " + clock(x.time), list));
-    } catch (e) { fail(e); }
+      const data=(await db.ref("statuses/"+me+"/views").get()).val()||{};
+      const rows=await Promise.all(Object.entries(data).map(async([uid,x])=>({name:await nameOf(uid,x.phone||uid),time:x.time})));
+      list.innerHTML=""; btn.textContent="👁️ المشاهدين ("+rows.length+")";
+      if(!rows.length) { const p=document.createElement("div");p.textContent="لسه ما في زول شافها";list.appendChild(p); }
+      rows.sort((a,b)=>(b.time||0)-(a.time||0)).forEach(x=>{const p=document.createElement("div");p.textContent=x.name+" - "+clock(x.time);list.appendChild(p);});
+    } catch(e){fail(e);}
   };
-  add("button", "🗑️ حذف الحالة").onclick = async () => {
-    if (!confirm("تحذف الحالة؟")) return;
-    try {
-      await db.ref("statuses/" + me).remove();
-      v.classList.add("hidden");
-      loadStatus();
-    } catch (e) { fail(e); }
+  add("button","🗑️ حذف الحالة").onclick=async()=>{
+    if(!confirm("تحذف الحالة؟"))return;
+    try{await db.ref("statuses/"+me).remove();v.classList.add("hidden");loadStatus();}catch(e){fail(e);}
   };
 }
-
-/* تسجيل المشاهدة مرة واحدة */
 async function markViewed(r) {
   try {
-    const now = (await db.ref("statuses/" + r.uid + "/time").get()).val();
-    if (now !== r.time) return; // الحالة اتحذفت أو اتغيرت
-    await db.ref("statuses/" + r.uid + "/views/" + me).transaction(old =>
-      old || { phone: myPhone, time: firebase.database.ServerValue.TIMESTAMP });
-  } catch (e) {}
+    const current=(await db.ref("statuses/"+r.uid+"/time").get()).val();
+    if(current!==r.time)return;
+    await db.ref("statuses/"+r.uid+"/views/"+me).transaction(old=>old||{phone:myPhone,time:Date.now()});
+  } catch(e) { console.warn(e); }
 }
-
-function publish(text, image) {
-  const data = { text, time: firebase.database.ServerValue.TIMESTAMP };
-  if (image) data.image = image;
-  db.ref("statuses/" + me).set(data).then(loadStatus).catch(fail);
+function publish(text,image) {
+  const data={text:text||"",time:firebase.database.ServerValue.TIMESTAMP};
+  if(image)data.image=image;
+  db.ref("statuses/"+me).set(data).then(loadStatus).catch(fail);
 }
-
-$("pen").onclick = () => {
-  const text = (prompt("اكتب حالتك:") || "").trim().slice(0, 200);
-  if (text) publish(text);
+$("pen").onclick=()=>{
+  const text=(prompt("اكتب حالتك:")||"").trim().slice(0,200);
+  if(text)publish(text,null);
 };
-$("cam").onclick = () => $("statusPhoto").click();
-$("statusPhoto").onchange = () => {
-  const file = $("statusPhoto").files[0];
-  if (!file) return;
-  const img = new Image();
-  img.onload = () => {
-    const k = Math.min(1, 800 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
+$("cam").onclick=()=>$("statusPhoto").click();
+$("statusPhoto").onchange=()=>{
+  const file=$("statusPhoto").files[0];
+  if(!file)return;
+  if(file.size>5*1024*1024){alert("الصورة كبيرة. اختار صورة أقل من 5 ميجابايت.");$("statusPhoto").value="";return;}
+  const img=new Image();
+  img.onload=()=>{
+    const k=Math.min(1,800/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+    const ctx=c.getContext("2d");
+    ctx.drawImage(img,0,0,c.width,c.height);
+    const imageData=c.toDataURL("image/jpeg",0.7);
+    publish("",imageData);
+    URL.revokeObjectURL(img.src);
+    $("statusPhoto").value="";
+  };
+  img.onerror=()=>alert("تعذر تحميل الصورة");
+  img.src=URL.createObjectURL(file);
+};
+
+$("openSettings").onclick=()=>{
+  $("homeScreen").classList.add("hidden");$("statusScreen").classList.add("hidden");$("chatScreen").classList.add("hidden");
+  $("settings").classList.remove("hidden");
+  db.ref("profiles/"+me+"/name").get().then(s=>$("sName").value=s.val()||"").catch(()=>{});
+};
+$("sClose").onclick=()=>{
+  $("settings").classList.add("hidden");
+  $(tab).classList.remove("hidden");
+};
+$("sSave").onclick=async()=>{
+  const name=$("sName").value.trim().slice(0,30);
+  if(!name){alert("اكتب اسمك أولاً");return;}
+  try{await saveProfileName(name);alert("تم حفظ الاسم");}catch(e){fail(e);}
+};
+$("sPass").onclick=async()=>{
+  const old=$("sOld").value,newPass=$("sNew").value;
+  if(!old||newPass.length<6){alert("اكتب كلمة السر الحالية والجديدة (6 أحرف على الأقل)");return;
