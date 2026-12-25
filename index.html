@@ -56,8 +56,9 @@ footer button{background:none;color:var(--text)}
 #cam{background:#22c55e}
 #statusList{padding-bottom:140px}
 #viewer{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
-#viewer img{max-width:100%;max-height:70%}
+#viewer img{max-width:100%;max-height:45%;min-height:0}
 #viewer p{font-size:22px;overflow-wrap:anywhere}
+#viewers{max-height:25%;overflow-y:auto;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -163,6 +164,7 @@ const auth = firebase.auth();
 const $ = id => document.getElementById(id);
 const chatId = (a, b) => [a, b].sort().join("_");
 const fail = e => alert("حصل خطأ: " + (e.code || e.message));
+const clock = t => new Date(t).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
 let tab = "homeScreen";
 let me = null, myPhone = "", other = null, currentRef = null;
 
@@ -343,7 +345,7 @@ async function loadStatus() {
     const rows = await Promise.all(people.map(async ([uid, phone]) => {
       try {
         const st = (await db.ref("statuses/" + uid).get()).val();
-        if (!st || Date.now() - st.time > 86400000) return null;
+        if (!st || !st.time || Date.now() - st.time > 86400000) return null;
         return { uid, phone, ...st, name: uid === me ? "حالتي" : await nameOf(uid, phone) };
       } catch (e) { return null; }
     }));
@@ -358,8 +360,7 @@ async function loadStatus() {
       av.textContent = r.empty ? "➕" : r.image ? "🖼️" : "✏️";
       if (!r.empty) av.classList.add("ring");
       item.querySelector("strong").textContent = r.name;
-      item.querySelector("small").textContent = r.empty ? "اضغط للإضافة" :
-        new Date(r.time).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
+      item.querySelector("small").textContent = r.empty ? "اضغط للإضافة" : clock(r.time);
       item.onclick = () => r.empty ? $("statusPhoto").click() : showStatus(r);
       $("statusList").appendChild(item);
     });
@@ -369,21 +370,62 @@ async function loadStatus() {
 function showStatus(r) {
   const v = $("viewer");
   v.innerHTML = "";
-  const add = (tag, text) => {
+  const add = (tag, text, parent = v) => {
     const el = document.createElement(tag);
     el.textContent = text || "";
-    v.appendChild(el);
+    parent.appendChild(el);
     return el;
   };
   add("strong", r.name);
   if (r.image && r.image.startsWith("data:image/jpeg;base64,")) add("img").src = r.image;
   if (r.text) add("p", r.text);
-  if (r.uid !== me) add("button", "💬 رد").onclick = () => {
-    v.classList.add("hidden");
-    openChat(r.uid, r.phone);
-  };
+  if (r.uid === me) ownerButtons(v, add);
+  else {
+    markViewed(r);
+    add("button", "💬 رد").onclick = () => {
+      v.classList.add("hidden");
+      openChat(r.uid, r.phone);
+    };
+  }
   add("button", "❮ رجوع").onclick = () => v.classList.add("hidden");
   v.classList.remove("hidden");
+}
+
+/* زر المشاهدين وزر الحذف (لصاحب الحالة بس) */
+function ownerButtons(v, add) {
+  const viewsBtn = add("button", "👁️ المشاهدين");
+  const list = add("div");
+  list.id = "viewers";
+  viewsBtn.onclick = async () => {
+    try {
+      const data = (await db.ref("statuses/" + me + "/views").get()).val() || {};
+      const rows = await Promise.all(Object.entries(data).map(async ([uid, x]) =>
+        ({ name: await nameOf(uid, x.phone), time: x.time })));
+      list.innerHTML = "";
+      viewsBtn.textContent = "👁️ المشاهدين (" + rows.length + ")";
+      if (!rows.length) add("div", "لسه م في زول شافها", list);
+      rows.sort((a, b) => b.time - a.time)
+        .forEach(x => add("div", x.name + " - " + clock(x.time), list));
+    } catch (e) { fail(e); }
+  };
+  add("button", "🗑️ حذف الحالة").onclick = async () => {
+    if (!confirm("تحذف الحالة؟")) return;
+    try {
+      await db.ref("statuses/" + me).remove();
+      v.classList.add("hidden");
+      loadStatus();
+    } catch (e) { fail(e); }
+  };
+}
+
+/* تسجيل المشاهدة مرة واحدة */
+async function markViewed(r) {
+  try {
+    const now = (await db.ref("statuses/" + r.uid + "/time").get()).val();
+    if (now !== r.time) return; // الحالة اتحذفت أو اتغيرت
+    await db.ref("statuses/" + r.uid + "/views/" + me).transaction(old =>
+      old || { phone: myPhone, time: firebase.database.ServerValue.TIMESTAMP });
+  } catch (e) {}
 }
 
 function publish(text, image) {
