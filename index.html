@@ -101,6 +101,11 @@ setTimeout(() => {
     <button id="search">بحث</button>
     <p id="phoneMessage"></p>
   </section>
+  <section class="box">
+    <button id="contactsBtn">📇 جهات الاتصال</button>
+    <p id="contactsMessage"></p>
+    <div id="contactsList"></div>
+  </section>
   <section><h3>المحادثات</h3><div id="chatList"></div></section>
 </main>
 
@@ -281,6 +286,51 @@ $("search").onclick = async () => {
   } catch (e) { fail(e); }
 };
 
+/* ===== جهات الاتصال ===== */
+$("contactsBtn").onclick = async () => {
+  const Contacts = window.Capacitor?.Plugins?.Contacts;
+  const msg = $("contactsMessage"), list = $("contactsList"), btn = $("contactsBtn");
+  if (!Contacts) { msg.textContent = "الميزة دي بتشتغل في التطبيق بس."; return; }
+  btn.disabled = true;
+  list.innerHTML = "";
+  msg.textContent = "جاري البحث...";
+  try {
+    const perm = await Contacts.requestPermissions();
+    if (perm.contacts !== "granted") {
+      msg.textContent = "اسمح لونسه بالوصول لجهات الاتصال من إعدادات التلفون.";
+      return;
+    }
+    const { contacts } = await Contacts.getContacts({ projection: { name: true, phones: true } });
+    const numbers = new Map();
+    contacts.forEach(c => (c.phones || []).forEach(x => {
+      const p = phoneNum((x.number || "").replace(/[^\d+]/g, ""));
+      if (p && p !== myPhone) numbers.set(p, c.name?.display || p);
+    }));
+    const all = [...numbers], found = [];
+    for (let i = 0; i < all.length; i += 20) {
+      await Promise.all(all.slice(i, i + 20).map(async ([phone, name]) => {
+        const uid = (await db.ref("usernames/" + phone).get()).val();
+        if (uid) found.push({ uid, phone, name });
+      }));
+    }
+    msg.textContent = found.length ? "" : "ما لقينا زول من جهاتك في ونسه.";
+    found.sort((a, b) => a.name.localeCompare(b.name, "ar")).forEach(f => {
+      const item = document.createElement("div");
+      item.className = "chat-item";
+      item.innerHTML = '<div class="avatar">👤</div><div class="info"><strong></strong><small></small></div>';
+      item.querySelector("strong").textContent = f.name;
+      item.querySelector("small").textContent = f.phone;
+      item.onclick = () => openChat(f.uid, f.phone);
+      list.appendChild(item);
+    });
+  } catch (e) {
+    msg.textContent = "";
+    fail(e);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
 function backHome() {
   if (currentRef) currentRef.off();
   currentRef = null;
@@ -446,64 +496,3 @@ $("statusPhoto").onchange = () => {
   img.onload = () => {
     const k = Math.min(1, 800 / Math.max(img.width, img.height));
     const c = document.createElement("canvas");
-    c.width = img.width * k;
-    c.height = img.height * k;
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    URL.revokeObjectURL(img.src);
-    $("statusPhoto").value = "";
-    const image = c.toDataURL("image/jpeg", 0.6);
-    if (image.length > 300000) return alert("الصورة كبيرة، اختار غيرها");
-    const text = prompt("أضف تعليق (اختياري):", "");
-    if (text !== null) publish(text.trim().slice(0, 200), image);
-  };
-  img.onerror = () => alert("م قدرنا نقرا الصورة");
-  img.src = URL.createObjectURL(file);
-};
-
-/* ===== الإعدادات ===== */
-["dark", "big"].forEach(k =>
-  document.body.classList.toggle(k, localStorage.getItem(k) === "1"));
-const flip = k => localStorage.setItem(k, document.body.classList.toggle(k) ? "1" : "0");
-$("sDark").onclick = () => flip("dark");
-$("sBig").onclick = () => flip("big");
-
-$("openSettings").onclick = async () => {
-  $("settings").classList.remove("hidden");
-  $("myPhone").textContent = "رقمك: " + myPhone;
-  $("sName").value = await nameOf(me, "");
-};
-$("sClose").onclick = () => $("settings").classList.add("hidden");
-
-$("sSave").onclick = () => db.ref("profiles/" + me).set($("sName").value.trim())
-  .then(() => alert("تم الحفظ")).catch(fail);
-
-$("sPass").onclick = async () => {
-  try {
-    const u = auth.currentUser;
-    await u.reauthenticateWithCredential(
-      firebase.auth.EmailAuthProvider.credential(u.email, $("sOld").value));
-    await u.updatePassword($("sNew").value);
-    $("sOld").value = $("sNew").value = "";
-    alert("اتغيرت كلمة السر");
-  } catch (e) { fail(e); }
-};
-$("sOut").onclick = () => auth.signOut().then(() => location.reload());
-
-/* ===== زر الرجوع في التلفون ===== */
-const App = window.Capacitor?.Plugins?.App;
-if (App) App.addListener("backButton", () => {
-  if (!$("viewer").classList.contains("hidden")) {
-    $("viewer").classList.add("hidden");
-  } else if (!$("settings").classList.contains("hidden")) {
-    $("settings").classList.add("hidden");
-  } else if (other) {
-    backHome();
-  } else if (tab !== "homeScreen") {
-    showTab("homeScreen");
-  } else {
-    App.exitApp();
-  }
-});
-</script>
-</body>
-</html>
