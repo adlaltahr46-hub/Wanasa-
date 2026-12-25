@@ -19,6 +19,9 @@ jobs:
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
           npx cap init Wanasa com.wanasa.app --web-dir=www
           npx cap add android
+          mkdir assets
+          cp icon2.png assets/logo.png
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#f6f1e9'
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
