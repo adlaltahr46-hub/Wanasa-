@@ -15,6 +15,10 @@ jobs:
       - run: |
           mkdir www
           cp index.html www/
+          for f in app database auth; do
+            curl -fsSL -o www/firebase-$f-compat.js https://www.gstatic.com/firebasejs/10.12.0/firebase-$f-compat.js
+          done
+          sed -i 's|https://www.gstatic.com/firebasejs/10.12.0/||g' www/index.html
           npm init -y
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
           npx cap init Wanasa com.wanasa.app --web-dir=www
@@ -29,3 +33,4 @@ jobs:
         with:
           name: wanasa-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
