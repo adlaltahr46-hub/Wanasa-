@@ -15,14 +15,16 @@ jobs:
       - run: |
           mkdir www
           cp index.html www/
+          if [ -f style.css ]; then cp style.css www/; fi
           for f in app database auth; do
             curl -fsSL -o www/firebase-$f-compat.js https://www.gstatic.com/firebasejs/10.12.0/firebase-$f-compat.js
           done
           sed -i 's|https://www.gstatic.com/firebasejs/10.12.0/||g' www/index.html
           npm init -y
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor-community/contacts@7
           npx cap init Wanasa com.wanasa.app --web-dir=www
           npx cap add android
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.READ_CONTACTS"/><uses-permission android:name="android.permission.WRITE_CONTACTS"/></manifest>|' android/app/src/main/AndroidManifest.xml
           mkdir assets
           cp icon2.png assets/logo.png
           npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#f6f1e9'
