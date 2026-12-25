@@ -49,6 +49,15 @@ footer button{background:none;color:var(--text)}
 @keyframes up{from{opacity:0;transform:translateY(40px)}}
 @keyframes float{50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){#card,#hi{animation:none}}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid #22c55e;vertical-align:-1px}
+.ring{border:3px solid #22c55e}
+.fabs{position:fixed;left:18px;bottom:80px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.fabs button{width:56px;height:56px;border-radius:50%;padding:0;font-size:22px;box-shadow:0 4px 12px #0004}
+#cam{background:#22c55e}
+#statusList{padding-bottom:140px}
+#viewer{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+#viewer img{max-width:100%;max-height:70%}
+#viewer p{font-size:22px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -80,6 +89,17 @@ footer button{background:none;color:var(--text)}
   <section><h3>المحادثات</h3><div id="chatList"></div></section>
 </main>
 
+<main id="statusScreen" class="hidden">
+  <section style="margin:14px"><h3>الحالات (آخر 24 ساعة)</h3><div id="statusList"></div></section>
+  <div class="fabs">
+    <button id="pen" aria-label="حالة نصية">✏️</button>
+    <button id="cam" aria-label="حالة بصورة">📷</button>
+  </div>
+  <input id="statusPhoto" type="file" accept="image/*" hidden>
+</main>
+
+<div id="viewer" class="hidden"></div>
+
 <main id="chatScreen" class="hidden">
   <div class="chat-header">
     <button id="back">❮</button>
@@ -94,6 +114,7 @@ footer button{background:none;color:var(--text)}
 
 <footer>
   <button id="home">🏠 الرئيسية</button>
+  <button id="statusTab"><span class="dot"></span> الحالة</button>
   <button id="openSettings">⚙️ الإعدادات</button>
 </footer>
 
@@ -128,6 +149,7 @@ const auth = firebase.auth();
 const $ = id => document.getElementById(id);
 const chatId = (a, b) => [a, b].sort().join("_");
 const fail = e => alert("حصل خطأ: " + (e.code || e.message));
+let tab = "homeScreen";
 let me = null, myPhone = "", other = null, currentRef = null;
 
 function phoneNum(v) {
@@ -242,13 +264,13 @@ function backHome() {
   currentRef = null;
   other = null;
   $("chatScreen").classList.add("hidden");
-  $("homeScreen").classList.remove("hidden");
+  $(tab).classList.remove("hidden");
 }
 
 async function openChat(uid, phone) {
   backHome();
   other = { uid, phone };
-  $("homeScreen").classList.add("hidden");
+  $(tab).classList.add("hidden");
   $("chatScreen").classList.remove("hidden");
   $("chatName").textContent = phone;
   $("chatPhone").textContent = phone;
@@ -282,7 +304,99 @@ function sendMessage() {
 }
 $("send").onclick = sendMessage;
 $("messageInput").onkeydown = e => { if (e.key === "Enter") sendMessage(); };
-$("back").onclick = $("home").onclick = backHome;
+$("back").onclick = backHome;
+
+function showTab(name) {
+  $("homeScreen").classList.add("hidden");
+  $("statusScreen").classList.add("hidden");
+  tab = name;
+  backHome();
+}
+$("home").onclick = () => showTab("homeScreen");
+$("statusTab").onclick = () => { showTab("statusScreen"); loadStatus(); };
+
+/* ===== الحالة ===== */
+async function loadStatus() {
+  try {
+    const chats = (await db.ref("userChats/" + me).get()).val() || {};
+    const people = [[me, myPhone], ...Object.entries(chats).map(([uid, c]) => [uid, c.name])];
+    const rows = await Promise.all(people.map(async ([uid, phone]) => {
+      try {
+        const st = (await db.ref("statuses/" + uid).get()).val();
+        if (!st || Date.now() - st.time > 86400000) return null;
+        return { uid, phone, ...st, name: uid === me ? "حالتي" : await nameOf(uid, phone) };
+      } catch (e) { return null; }
+    }));
+    $("statusList").innerHTML = "";
+    const list = rows.filter(Boolean).sort((a, b) => (b.uid === me) - (a.uid === me) || b.time - a.time);
+    if (!list.some(r => r.uid === me)) list.unshift({ uid: me, name: "حالتي", empty: true });
+    list.forEach(r => {
+      const item = document.createElement("div");
+      item.className = "chat-item";
+      item.innerHTML = '<div class="avatar"></div><div class="info"><strong></strong><small></small></div>';
+      const av = item.querySelector(".avatar");
+      av.textContent = r.empty ? "➕" : r.image ? "🖼️" : "✏️";
+      if (!r.empty) av.classList.add("ring");
+      item.querySelector("strong").textContent = r.name;
+      item.querySelector("small").textContent = r.empty ? "اضغط للإضافة" :
+        new Date(r.time).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
+      item.onclick = () => r.empty ? $("statusPhoto").click() : showStatus(r);
+      $("statusList").appendChild(item);
+    });
+  } catch (e) { fail(e); }
+}
+
+function showStatus(r) {
+  const v = $("viewer");
+  v.innerHTML = "";
+  const add = (tag, text) => {
+    const el = document.createElement(tag);
+    el.textContent = text || "";
+    v.appendChild(el);
+    return el;
+  };
+  add("strong", r.name);
+  if (r.image && r.image.startsWith("data:image/jpeg;base64,")) add("img").src = r.image;
+  if (r.text) add("p", r.text);
+  if (r.uid !== me) add("button", "💬 رد").onclick = () => {
+    v.classList.add("hidden");
+    openChat(r.uid, r.phone);
+  };
+  add("button", "❮ رجوع").onclick = () => v.classList.add("hidden");
+  v.classList.remove("hidden");
+}
+
+function publish(text, image) {
+  const data = { text, time: firebase.database.ServerValue.TIMESTAMP };
+  if (image) data.image = image;
+  db.ref("statuses/" + me).set(data).then(loadStatus).catch(fail);
+}
+
+$("pen").onclick = () => {
+  const text = (prompt("اكتب حالتك:") || "").trim().slice(0, 200);
+  if (text) publish(text);
+};
+$("cam").onclick = () => $("statusPhoto").click();
+$("statusPhoto").onchange = () => {
+  const file = $("statusPhoto").files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 800 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = img.width * k;
+    c.height = img.height * k;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    $("statusPhoto").value = "";
+    const image = c.toDataURL("image/jpeg", 0.6);
+    if (image.length > 300000) return alert("الصورة كبيرة، اختار غيرها");
+    const text = prompt("أضف تعليق (اختياري):", "");
+    if (text !== null) publish(text.trim().slice(0, 200), image);
+  };
+  img.onerror = () => alert("م قدرنا نقرا الصورة");
+  img.src = URL.createObjectURL(file);
+};
 
 /* ===== الإعدادات ===== */
 ["dark", "big"].forEach(k =>
@@ -316,10 +430,14 @@ $("sOut").onclick = () => auth.signOut().then(() => location.reload());
 /* ===== زر الرجوع في التلفون ===== */
 const App = window.Capacitor?.Plugins?.App;
 if (App) App.addListener("backButton", () => {
-  if (!$("settings").classList.contains("hidden")) {
+  if (!$("viewer").classList.contains("hidden")) {
+    $("viewer").classList.add("hidden");
+  } else if (!$("settings").classList.contains("hidden")) {
     $("settings").classList.add("hidden");
   } else if (other) {
     backHome();
+  } else if (tab !== "homeScreen") {
+    showTab("homeScreen");
   } else {
     App.exitApp();
   }
