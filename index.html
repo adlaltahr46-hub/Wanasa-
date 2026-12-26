@@ -349,18 +349,27 @@ $("statusInput").focus();
 };
 
 $("contacts").onclick=async()=>{
-if(!navigator.contacts||!navigator.contacts.select){
-alert("جهات الاتصال ما مدعومة هنا. اكتب رقم صاحبك.");
+const C=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Contacts;
+if(!C){
+alert("جهات الاتصال بتشتغل في التطبيق المثبّت (APK) بس.");
 return;
 }
 try{
-const [c]=await navigator.contacts.select(["name","tel"],{multiple:false});
-if(c&&c.tel&&c.tel[0]){
-$("phoneInput").value=c.tel[0];
-searchUser();
+const perm=await C.requestPermissions();
+if(perm.contacts!=="granted"){
+alert("لازم تسمح للتطبيق بجهات الاتصال.");
+return;
 }
+const res=await C.pickContact({projection:{name:true,phones:true}});
+const phones=res&&res.contact&&res.contact.phones;
+if(!phones||!phones.length){
+alert("الزول ده ما عنده رقم.");
+return;
+}
+$("phoneInput").value=phones[0].number;
+searchUser();
 }catch(e){
-alert("تعذر فتح جهات الاتصال: "+e.message);
+alert("جهات الاتصال: "+e.message);
 }
 };
 
