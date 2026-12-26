@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,180 +6,51 @@
 <title>وَنَسَة</title>
 
 <style>
-:root{
---main:#0e4f47;
---accent:#f2a93b;
---bg:#f6f1e9;
---card:#fff;
---text:#1d2b28;
-}
-body.dark{
---bg:#101a18;
---card:#1b2a27;
---text:#eef5f3;
-}
+:root{--main:#0e4f47;--accent:#f2a93b;--bg:#f6f1e9;--card:#fff;--text:#1d2b28}
+body.dark{--bg:#101a18;--card:#1b2a27;--text:#eef5f3}
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-font-family:system-ui,sans-serif;
-background:var(--bg);
-color:var(--text);
-min-height:100vh;
-display:flex;
-flex-direction:column;
-}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
 .hidden{display:none!important}
-input,button{
-font:inherit;
-border:0;
-outline:0;
-border-radius:26px;
-padding:13px;
-}
-input{
-background:var(--card);
-color:var(--text);
-border:2px solid #8884;
-}
-button{
-background:var(--main);
-color:white;
-font-weight:bold;
-cursor:pointer;
-}
-header{
-background:var(--main);
-color:white;
-padding:16px;
-border-radius:0 0 24px 24px;
-}
+input,button{font:inherit;border:0;outline:0;border-radius:26px;padding:13px}
+input{background:var(--card);color:var(--text);border:2px solid #8884}
+button{background:var(--main);color:white;font-weight:bold;cursor:pointer}
+header{background:var(--main);color:white;padding:16px;border-radius:0 0 24px 24px}
 header span{color:var(--accent)}
 main{flex:1;padding-bottom:15px}
 section{margin:14px}
-.box{
-background:var(--card);
-padding:16px;
-border-radius:20px;
-}
+.box{background:var(--card);padding:16px;border-radius:20px}
 .box input{width:100%;margin:10px 0}
 .box button{width:100%}
-.chat-item{
-display:flex;
-gap:12px;
-align-items:center;
-background:var(--card);
-padding:12px;
-margin:10px 14px 0;
-border-radius:18px;
-}
-.avatar{
-width:48px;
-height:48px;
-border-radius:50%;
-background:#fdebcb;
-display:grid;
-place-items:center;
-}
-footer{
-display:flex;
-justify-content:space-around;
-padding:10px;
-background:var(--card);
-}
-footer button{
-background:none;
-color:var(--text);
-}
-#login{
-position:fixed;
-inset:0;
-z-index:90;
-background:linear-gradient(160deg,var(--main) 45%,var(--bg) 45%);
-display:flex;
-padding:24px;
-}
-#card{
-width:100%;
-margin:auto;
-background:var(--card);
-border-radius:28px;
-padding:24px;
-display:flex;
-flex-direction:column;
-gap:12px;
-text-align:center;
-}
+.chat-item{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px;margin:10px 14px 0;border-radius:18px}
+.avatar{width:48px;height:48px;border-radius:50%;background:#fdebcb;display:grid;place-items:center}
+footer{display:flex;justify-content:space-around;padding:10px;background:var(--card)}
+footer button{background:none;color:var(--text)}
+#login{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,var(--main) 45%,var(--bg) 45%);display:flex;padding:24px}
+#card{width:100%;margin:auto;background:var(--card);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center}
 #card input{width:100%}
-#loading{
-position:fixed;
-inset:0;
-z-index:100;
-background:var(--main);
-color:white;
-display:flex;
-flex-direction:column;
-justify-content:center;
-align-items:center;
-gap:15px;
-padding:24px;
-text-align:center;
-}
-#loading button{
-background:var(--accent);
-color:#222;
-}
-#chatScreen{
-display:flex;
-flex-direction:column;
-height:70vh;
-}
-.chat-header{
-display:flex;
-gap:12px;
-padding:12px;
-background:var(--card);
-}
-#messages{
-flex:1;
-overflow:auto;
-padding:14px;
-display:flex;
-flex-direction:column;
-gap:8px;
-}
-.message{
-max-width:80%;
-padding:10px 15px;
-border-radius:18px;
-overflow-wrap:anywhere;
-}
-.sent{
-align-self:flex-start;
-background:var(--main);
-color:white;
-}
-.received{
-align-self:flex-end;
-background:var(--card);
-}
-.message-input{
-display:flex;
-gap:8px;
-padding:10px;
-}
+#loading{position:fixed;inset:0;z-index:100;background:var(--main);color:white;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15px;padding:24px;text-align:center}
+#loading button{background:var(--accent);color:#222}
+#chatScreen{display:flex;flex-direction:column;height:70vh}
+.chat-header{display:flex;gap:12px;padding:12px;background:var(--card)}
+#messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.message{max-width:80%;padding:10px 15px;border-radius:18px;overflow-wrap:anywhere}
+.sent{align-self:flex-start;background:var(--main);color:white}
+.received{align-self:flex-end;background:var(--card)}
+.message-input{display:flex;gap:8px;padding:10px}
 .message-input input{flex:1;min-width:0}
-#settings{
-position:fixed;
-inset:0;
-z-index:50;
-background:var(--bg);
-padding:20px;
-overflow:auto;
-}
-#settings input{
-width:100%;
-margin:8px 0;
-}
+#settings{position:fixed;inset:0;z-index:50;background:var(--bg);padding:20px;overflow:auto}
+#settings input{width:100%;margin:8px 0}
 .note{padding:10px;font-size:13px;opacity:.7}
+.searchbar{display:flex;margin:10px 14px 0;background:var(--card);border-radius:30px}
+.searchbar input{flex:1;min-width:0;border:0;padding:8px 14px;background:none}
+.searchbar button{background:none;padding:8px 14px}
+.note:empty{display:none}
+.fabs{position:fixed;bottom:90px;left:18px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.fab{width:58px;height:58px;padding:0;border-radius:18px;font-size:24px;box-shadow:0 3px 10px #0005}
+.fab.small{width:46px;height:46px;font-size:19px;background:var(--card)}
+footer{position:sticky;bottom:0}
+main{padding-bottom:160px}
+#chatScreen{padding-bottom:0}
 </style>
 </head>
 
@@ -209,22 +79,26 @@ margin:8px 0;
 </header>
 
 <main id="homeScreen">
-<section>
-<h2>أهلاً بيك 👋</h2>
-<p>خليك قريب من الناس البتحبهم.</p>
-</section>
-
-<section class="box">
-<h3>ابدأ محادثة جديدة</h3>
-<input id="phoneInput" type="tel" placeholder="رقم صاحبك">
-<button id="search">بحث</button>
+<div class="searchbar">
+<input id="phoneInput" type="tel" aria-label="رقم الهاتف" placeholder="بحث">
+<button id="search" aria-label="بحث">🔍</button>
+</div>
 <p id="phoneMessage" class="note"></p>
-</section>
-
-<section>
-<h3 style="margin:14px">المحادثات</h3>
 <div id="chatList"></div>
+<div class="fabs"><button id="contacts" class="fab" aria-label="جهات الاتصال">👥</button></div>
+</main>
+
+<main id="statusScreen" class="hidden">
+<section id="textBox" class="box hidden">
+<input id="statusInput" maxlength="200" placeholder="اكتب حالتك...">
+<button id="addStatus">رفع الحالة</button>
 </section>
+<input id="statusImage" type="file" accept="image/*" class="hidden">
+<div id="statusList"></div>
+<div class="fabs">
+<button id="pencil" class="fab small" aria-label="حالة نص">✏️</button>
+<button id="addImage" class="fab" aria-label="حالة صورة">📷</button>
+</div>
 </main>
 
 <main id="chatScreen" class="hidden">
@@ -241,6 +115,7 @@ margin:8px 0;
 
 <footer>
 <button id="home">🏠 الرئيسية</button>
+<button id="openStatus">⭕ الحالات</button>
 <button id="openSettings">⚙️ الإعدادات</button>
 </footer>
 
@@ -265,6 +140,7 @@ const $ = id => document.getElementById(id);
 let db,auth,me,myPhone,other,currentRef;
 
 function showError(message){
+$("loading").classList.remove("hidden");
 $("loadText").textContent=message;
 $("retry").classList.remove("hidden");
 }
@@ -286,7 +162,7 @@ $("loading").classList.add("hidden");
 $("login").classList.remove("hidden");
 }
 
-async function initialize(){
+function initialize(){
 
 if(!navigator.onLine){
 showError("لا يوجد اتصال بالإنترنت حالياً.");
@@ -298,20 +174,14 @@ showError("تعذر تحميل مكتبة Firebase. تحقق من اتصال ا�
 return;
 }
 
-/*
-مهم:
-ضع إعدادات Firebase الخاصة بمشروعك هنا.
-لا تستخدم إعدادات عشوائية.
-*/
-
 const firebaseConfig = {
-apiKey: "YOUR_API_KEY",
-authDomain: "YOUR_PROJECT.firebaseapp.com",
-databaseURL: "YOUR_DATABASE_URL",
-projectId: "YOUR_PROJECT",
-storageBucket: "YOUR_PROJECT.appspot.com",
-messagingSenderId: "YOUR_SENDER_ID",
-appId: "YOUR_APP_ID"
+apiKey: "AIzaSyCattAx8FlrtN1PlhCgI2_T-IY1gjQNLk0",
+authDomain: "wanasa-dbde4.firebaseapp.com",
+databaseURL: "https://wanasa-dbde4-default-rtdb.firebaseio.com",
+projectId: "wanasa-dbde4",
+storageBucket: "wanasa-dbde4.firebasestorage.app",
+messagingSenderId: "168603421190",
+appId: "1:168603421190:web:b5de953a404410529a5187"
 };
 
 try{
@@ -323,10 +193,13 @@ firebase.initializeApp(firebaseConfig);
 db=firebase.database();
 auth=firebase.auth();
 
-auth.onAuthStateChanged(async user=>{
+auth.onAuthStateChanged(user=>{
 
 if(!user){
+if(db&&me){db.ref("userChats/"+me).off();db.ref("status").off();}
+$("statusList").innerHTML="";
 me=null;
+$("chatList").innerHTML="";
 loginScreen();
 return;
 }
@@ -336,16 +209,19 @@ myPhone=user.email.split("@")[0];
 
 $("myPhone").textContent="رقمك: "+myPhone;
 
+db.ref("usernames/"+myPhone).set(me).catch(e=>alert(e.message));
+
 $("loading").classList.add("hidden");
 $("login").classList.add("hidden");
 
 listenChats();
+listenStatus();
 
 });
 
 }catch(e){
 console.error(e);
-showError("تعذر تشغيل التطبيق. راجع إعدادات Firebase.");
+showError("تعذر تشغيل التطبيق: "+e.message);
 }
 
 }
@@ -356,7 +232,7 @@ const p=phoneNum($("phone").value);
 const pw=$("pass").value;
 
 if(!p||pw.length<6){
-$("hint").textContent="تأكد من الرقم وكلمة السر.";
+$("hint").textContent="تأكد من الرقم وكلمة السر (6 خانات على الأقل).";
 return;
 }
 
@@ -378,13 +254,11 @@ e.code==="auth/invalid-credential"||
 e.code==="auth/invalid-login-credentials"){
 
 if(confirm("هل تريد إنشاء حساب جديد؟")){
-
 try{
 await auth.createUserWithEmailAndPassword(email,pw);
 }catch(x){
 alert(x.message);
 }
-
 }
 
 }else{
@@ -422,6 +296,7 @@ const name=document.createElement("strong");
 name.textContent=c.name||uid;
 
 const last=document.createElement("small");
+last.style.display="block";
 last.textContent=c.last||"ابدأ المحادثة";
 
 info.append(name,last);
@@ -433,7 +308,7 @@ $("chatList").append(item);
 
 });
 
-},e=>console.error(e));
+},e=>alert(e.message));
 
 }
 
@@ -457,15 +332,37 @@ $("phoneMessage").textContent="هذا الرقم غير مسجل في وَنَس
 return;
 }
 
+$("phoneMessage").textContent="";
 openChat(uid,phone);
 
 }catch(e){
-$("phoneMessage").textContent="تعذر البحث. تحقق من الاتصال.";
+$("phoneMessage").textContent="تعذر البحث: "+e.message;
 }
 
 }
 
 $("search").onclick=searchUser;
+
+$("pencil").onclick=()=>{
+$("textBox").classList.toggle("hidden");
+$("statusInput").focus();
+};
+
+$("contacts").onclick=async()=>{
+if(!navigator.contacts||!navigator.contacts.select){
+alert("جهات الاتصال ما مدعومة هنا. اكتب رقم صاحبك.");
+return;
+}
+try{
+const [c]=await navigator.contacts.select(["name","tel"],{multiple:false});
+if(c&&c.tel&&c.tel[0]){
+$("phoneInput").value=c.tel[0];
+searchUser();
+}
+}catch(e){
+alert("تعذر فتح جهات الاتصال: "+e.message);
+}
+};
 
 function openChat(uid,name){
 
@@ -486,16 +383,13 @@ currentRef.limitToLast(200).on("child_added",snap=>{
 const m=snap.val()||{};
 
 const bubble=document.createElement("div");
-
 bubble.className="message "+(m.from===me?"sent":"received");
-
 bubble.textContent=m.text||"";
 
 $("messages").append(bubble);
-
 $("messages").scrollTop=$("messages").scrollHeight;
 
-},e=>console.error(e));
+},e=>alert(e.message));
 
 }
 
@@ -506,38 +400,19 @@ const text=$("messageInput").value.trim();
 if(!text||!other)return;
 
 const target=other;
-
 const id=chatId(me,target.uid);
-
 const key=db.ref("messages/"+id).push().key;
-
-const time= firebase.database.ServerValue.TIMESTAMP;
+const time=firebase.database.ServerValue.TIMESTAMP;
 
 const updates={};
 
-updates["messages/"+id+"/"+key]={
-from:me,
-text,
-time
-};
-
-updates["userChats/"+me+"/"+target.uid]={
-name:target.name,
-last:text,
-time
-};
-
-updates["userChats/"+target.uid+"/"+me]={
-name:myPhone,
-last:text,
-time
-};
+updates["messages/"+id+"/"+key]={from:me,text,time};
+updates["userChats/"+me+"/"+target.uid]={name:target.name,last:text,time};
+updates["userChats/"+target.uid+"/"+me]={name:myPhone,last:text,time};
 
 try{
-
 await db.ref().update(updates);
 $("messageInput").value="";
-
 }catch(e){
 alert("تعذر إرسال الرسالة: "+e.message);
 }
@@ -550,29 +425,122 @@ $("messageInput").onkeydown=e=>{
 if(e.key==="Enter")sendMessage();
 };
 
-$("back").onclick=()=>{
+function listenStatus(){
+db.ref("status").on("value",snap=>{
+$("statusList").innerHTML="";
+const rows=[];
+Object.entries(snap.val()||{}).forEach(([uid,list])=>{
+Object.entries(list).forEach(([key,v])=>rows.push({uid,key,...v}));
+});
+rows.filter(x=>x.uid===me&&Date.now()-x.time>=86400000).forEach(x=>db.ref("status/"+me+"/"+x.key).remove().catch(e=>console.error(e)));
+rows.filter(x=>Date.now()-x.time<86400000).sort((a,b)=>b.time-a.time).forEach(x=>{
+const item=document.createElement("div");
+item.className="chat-item";
+const info=document.createElement("div");
+info.style.flex="1";
+info.style.overflowWrap="anywhere";
+const name=document.createElement("strong");
+name.textContent=x.uid===me?"حالتي":x.phone;
+const text=document.createElement("p");
+text.textContent=x.text;
+info.append(name,text);
+if(x.image){
+const img=document.createElement("img");
+img.src=x.image;
+img.style.cssText="width:100%;border-radius:12px";
+info.append(img);
+}
+item.append(info);
+if(x.uid===me){
+const del=document.createElement("button");
+del.textContent="🗑️ حذف";
+del.onclick=()=>{
+if(confirm("تحذف الحالة؟"))db.ref("status/"+me+"/"+x.key).remove().catch(e=>alert(e.message));
+};
+item.append(del);
+}
+$("statusList").append(item);
+});
+},e=>alert(e.message));
+}
+
+$("addStatus").onclick=async()=>{
+const text=$("statusInput").value.trim();
+if(!text||!me)return;
+try{
+await db.ref("status/"+me).push({text,phone:myPhone,time:firebase.database.ServerValue.TIMESTAMP});
+$("statusInput").value="";
+}catch(e){
+alert("تعذر رفع الحالة: "+e.message);
+}
+};
+
+function shrink(file){
+return new Promise((ok,fail)=>{
+const url=URL.createObjectURL(file);
+const img=new Image();
+img.onload=()=>{
+const k=Math.min(1,800/Math.max(img.width,img.height));
+const c=document.createElement("canvas");
+c.width=Math.round(img.width*k);
+c.height=Math.round(img.height*k);
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+URL.revokeObjectURL(url);
+ok(c.toDataURL("image/jpeg",0.6));
+};
+img.onerror=()=>fail(new Error("الملف ده ما صورة مدعومة"));
+img.src=url;
+});
+}
+
+$("addImage").onclick=()=>$("statusImage").click();
+
+$("statusImage").onchange=async()=>{
+const file=$("statusImage").files[0];
+if(!file||!me)return;
+$("addImage").disabled=true;
+$("addImage").textContent="⏳";
+try{
+const image=await shrink(file);
+await db.ref("status/"+me).push({image,text:$("statusInput").value.trim(),phone:myPhone,time:firebase.database.ServerValue.TIMESTAMP});
+$("statusInput").value="";
+}catch(e){
+alert("تعذر رفع الصورة: "+e.message);
+}
+$("statusImage").value="";
+$("addImage").disabled=false;
+$("addImage").textContent="📷";
+};
+
+$("openStatus").onclick=()=>{
+closeChat();
+$("settings").classList.add("hidden");
+$("homeScreen").classList.add("hidden");
+$("statusScreen").classList.remove("hidden");
+};
+
+function closeChat(){
+$("statusScreen").classList.add("hidden");
 if(currentRef)currentRef.off();
 currentRef=null;
 other=null;
 $("chatScreen").classList.add("hidden");
-$("homeScreen").classList.remove("hidden");
-};
+}
 
-$("home").onclick=()=>{
+function goHome(){
+closeChat();
 $("settings").classList.add("hidden");
-$("chatScreen").classList.add("hidden");
 $("homeScreen").classList.remove("hidden");
-};
+}
+
+$("back").onclick=goHome;
+$("home").onclick=goHome;
+$("sClose").onclick=goHome;
 
 $("openSettings").onclick=()=>{
+closeChat();
 $("homeScreen").classList.add("hidden");
-$("chatScreen").classList.add("hidden");
 $("settings").classList.remove("hidden");
-};
-
-$("sClose").onclick=()=>{
-$("settings").classList.add("hidden");
-$("homeScreen").classList.remove("hidden");
 };
 
 $("sDark").onclick=()=>{
@@ -581,13 +549,13 @@ document.body.classList.toggle("dark");
 
 $("sOut").onclick=async()=>{
 if(confirm("هل تريد تسجيل الخروج؟")){
+goHome();
 await auth.signOut();
-$("settings").classList.add("hidden");
 }
 };
 
 window.addEventListener("online",()=>{
-if(!auth)initialize();
+if(!auth)location.reload();
 });
 
 initialize();
