@@ -601,12 +601,16 @@ await auth.signOut();
 window.addEventListener("online",()=>{if(!auth)location.reload();});
 
 /* زر الرجوع في التلفون */
-window.addEventListener("popstate",()=>{
-const open=id=>!$(id).classList.contains("hidden");
-if(open("viewer"))closeViewer();
-else if(open("chatScreen")||open("statusScreen")||open("settings"))goHome();
-else history.back();
-});
+const isOpen=id=>!$(id).classList.contains("hidden");
+function stepBack(){
+if(isOpen("viewer"))closeViewer();
+else if(isOpen("chatScreen")||isOpen("statusScreen")||isOpen("settings"))goHome();
+else return false;
+return true;
+}
+const nativeApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+if(nativeApp)nativeApp.addListener("backButton",()=>{if(!stepBack())nativeApp.exitApp();});
+window.addEventListener("popstate",()=>{if(!stepBack())history.back();});
 
 initialize();
 </script>
