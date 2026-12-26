@@ -312,6 +312,7 @@ alert("جهات الاتصال: "+e.message);
 };
 
 function openChat(uid,name){
+history.pushState(1,"");
 if(currentRef)currentRef.off();
 other={uid,name};
 $("homeScreen").classList.add("hidden");
@@ -441,7 +442,7 @@ const title=el("strong","","حالتي");
 if(!mine)bindName(title,last.uid,last.phone);
 info.append(title,el("small","",clock(last.time)));
 row.append(ring,info);
-row.onclick=()=>{list=items;index=0;showStatus();};
+row.onclick=()=>{history.pushState(1,"");list=items;index=0;showStatus();};
 return row;
 }
 
@@ -570,6 +571,7 @@ other=null;
 $("chatScreen").classList.add("hidden");
 }
 $("openStatus").onclick=()=>{
+history.pushState(1,"");
 closeChat();
 $("settings").classList.add("hidden");
 $("homeScreen").classList.add("hidden");
@@ -584,6 +586,7 @@ $("back").onclick=goHome;
 $("home").onclick=goHome;
 $("sClose").onclick=goHome;
 $("openSettings").onclick=()=>{
+history.pushState(1,"");
 closeChat();
 $("homeScreen").classList.add("hidden");
 $("settings").classList.remove("hidden");
@@ -596,6 +599,14 @@ await auth.signOut();
 }
 };
 window.addEventListener("online",()=>{if(!auth)location.reload();});
+
+/* زر الرجوع في التلفون */
+window.addEventListener("popstate",()=>{
+const open=id=>!$(id).classList.contains("hidden");
+if(open("viewer"))closeViewer();
+else if(open("chatScreen")||open("statusScreen")||open("settings"))goHome();
+else history.back();
+});
 
 initialize();
 </script>
